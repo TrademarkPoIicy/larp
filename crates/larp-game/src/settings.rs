@@ -380,7 +380,7 @@ pub const SETTINGS: &[Setting] = &[
         key: "frame_generator",
         page: Page::Picture,
         label: "Frame generator",
-        about: "What generates the pictures between the title's frames: NVIDIA DLSS frame generation, AMD FSR's, MVFG, the layer's own (any card, up to 6x), or DittoSR's (its ini's frame_gen=1). Each works with each upscaler. Or MAKO, a Vulkan layer outside this one, from the finished frames (any card, up to 5x; the game started through mako-launch, LARP_MAKO_CONFIG).",
+        about: "What generates the pictures between the title's frames: NVIDIA DLSS frame generation, AMD FSR's, MVFG, the layer's own (any card, up to 6x), or DittoSR's (its ini's frame_gen=1). Each works with each upscaler. Or MAKO, a Vulkan layer outside this one, from the finished frames (any card, up to 5x; the game started through mako-launch).",
         target: Target::FrameGenerator,
         choices: &[c("dlss", 1.0), c("fsr", 2.0), c("mvfg", 3.0), c("ditto", 4.0), c("mako", 5.0)],
         when: When::Now,

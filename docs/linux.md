@@ -119,7 +119,7 @@ Once configured, you can start the game simply with:
    cp linux/mako.example.toml ~/.config/larp/mako.toml
    ```
 
-3. Start the game with `./linux/run.sh` as usual. With that file there, `run.sh` starts the game through `mako-launch` with it (`MAKO_CONFIG`, profile `Larp MAKO FG`, matching `larp.exe`) and tells `larp.exe` where it is (`LARP_MAKO_CONFIG`). `./linux/run.sh --print-env` shows whether MAKO is used; `LARP_MAKO=0` leaves it out.
+3. Start the game with `./linux/run.sh` as usual. With that file there, `run.sh` starts the game through `mako-launch` with it (`MAKO_CONFIG`, profile `Larp MAKO FG`), and `larp.exe` reads the same `MAKO_CONFIG`. `./linux/run.sh --print-env` shows whether MAKO is used. To start without MAKO, remove or rename the file.
 
 `larp` sets the rate of the profile named `Larp MAKO FG` and nothing else in the file. While another generator is chosen it switches that profile off (`frame_generation_enabled = false`) at each start, whatever MAKO's own tools last set. Off Wine (Windows) `mako` is refused: there is no MAKO there, so `larp`'s default generator runs and the menu says MAKO needs Linux. On NVIDIA, where `run.sh` fixes the generator to DLSS once its `nvngx_dlssg.dll` is set up, the menu's row cannot be changed: put `LARP_FRAME_GENERATOR="mako"` in `linux.env`.
 

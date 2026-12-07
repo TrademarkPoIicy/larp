@@ -2,7 +2,7 @@
 //! (github.com/eugeniosegala/MAKO), a Vulkan layer between vkd3d-proton and
 //! the screen that generates pictures from the finished frames. The game is
 //! started through MAKO's `mako-launch`; the layer only sets the rate of the
-//! profile [`PROFILE`] in MAKO's file (`LARP_MAKO_CONFIG`, as Wine sees it),
+//! profile [`PROFILE`] in MAKO's file (MAKO's own `MAKO_CONFIG`, on drive Z:),
 //! which MAKO reads again within a quarter of a second, and shows what MAKO's
 //! own record of this run says ([`state`], [`Said`]). While MAKO is the
 //! generator asked for, none of the layer's own generates ([`crate::dlssfg`]).
@@ -67,11 +67,21 @@ fn held<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// What `LARP_MAKO_CONFIG` names, if it is set.
+/// The path as the process sees it of a file `MAKO_CONFIG` names: a Linux
+/// path is on Wine's drive `Z:`; anything else is taken as it is.
+fn as_seen(named: &str) -> PathBuf {
+    match named.strip_prefix('/') {
+        Some(rest) => PathBuf::from(format!("Z:\\{}", rest.replace('/', "\\"))),
+        None => PathBuf::from(named),
+    }
+}
+
+/// What `MAKO_CONFIG` names, if it is set.
 fn named() -> Option<PathBuf> {
-    std::env::var_os("LARP_MAKO_CONFIG")
+    std::env::var("MAKO_CONFIG")
+        .ok()
         .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
+        .map(|v| as_seen(&v))
 }
 
 /// MAKO's file, or why MAKO is not there.
@@ -83,15 +93,12 @@ fn config() -> Result<PathBuf, String> {
         );
     }
     let path = named().ok_or(
-        "LARP_MAKO_CONFIG is not set (a launcher that starts the game through MAKO's mako-launch sets it)",
+        "not started through mako-launch (linux/run.sh does that when MAKO's settings file is there)",
     )?;
     if path.is_file() {
         Ok(path)
     } else {
-        Err(format!(
-            "LARP_MAKO_CONFIG names no file: {}",
-            path.display()
-        ))
+        Err(format!("MAKO_CONFIG names no file: {}", path.display()))
     }
 }
 
@@ -250,4 +257,19 @@ pub(crate) fn status(count: u32) -> String {
         said.push_str(&larp_core::i18n::format("status.fg_most", &[&(MOST + 1)]));
     }
     said
+}
+
+#[cfg(test)]
+mod tests {
+    use super::as_seen;
+    use std::path::PathBuf;
+
+    #[test]
+    fn a_linux_path_is_on_drive_z_and_a_windows_path_stays() {
+        assert_eq!(
+            as_seen("/home/me/mako.toml"),
+            PathBuf::from("Z:\\home\\me\\mako.toml")
+        );
+        assert_eq!(as_seen("Z:\\mako.toml"), PathBuf::from("Z:\\mako.toml"));
+    }
 }

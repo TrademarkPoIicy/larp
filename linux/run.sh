@@ -254,48 +254,38 @@ case "$GPU_VENDOR" in
     ;;
 esac
 
-# MAKO Renderer (optional; github.com/eugeniosegala/MAKO): frame generation
-# outside larp, in a Vulkan layer that is only in a process started through
-# MAKO's mako-launch. Used when a MAKO settings file for larp is there
-# (~/.config/larp/mako.toml, or LARP_MAKO_TOML; linux/mako.example.toml) and
-# mako-launch is found: larp.exe is then told where the file is
-# (LARP_MAKO_CONFIG) and sets its rate in it from the F10 menu's "mako" frame
-# generator. LARP_MAKO=0 (or off) leaves MAKO out.
+# MAKO Renderer (optional; github.com/eugeniosegala/MAKO, issue #3057): frame
+# generation outside larp, in a Vulkan layer that is only in a process started
+# through MAKO's mako-launch. Used when MAKO's settings file for larp is there
+# (MAKO_CONFIG, else ~/.config/larp/mako.toml; see linux/mako.example.toml) and
+# mako-launch is found. larp.exe reads the same file (MAKO_CONFIG) and sets its
+# rate from the F10 menu's "mako" generator. Without the file nothing here
+# changes: remove or rename it to start without MAKO.
 MAKO_LAUNCH=()
 MAKO_NOTE="not used (no MAKO settings file for larp)"
 MAKO_DIR=""
-MAKO_TOML="${LARP_MAKO_TOML:-${XDG_CONFIG_HOME:-$HOME/.config}/larp/mako.toml}"
-mako_wanted="${LARP_MAKO:-1}"
-if [[ "${mako_wanted,,}" =~ ^(0|off|false|no)$ ]]; then
-  MAKO_NOTE="off (LARP_MAKO=$mako_wanted)"
-elif [[ -f "$MAKO_TOML" ]]; then
-  MAKO_TOML="$(larp_abspath "$MAKO_TOML")"
-  MAKO_DIR="$(dirname "$MAKO_TOML")"
+mako_toml="${MAKO_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/larp/mako.toml}"
+if [[ "${ENABLE_MAKO:-}" == "1" ]]; then
+  # Already started through mako-launch: not started through it twice.
+  MAKO_NOTE="already under mako-launch${MAKO_CONFIG:+; settings in $MAKO_CONFIG}"
+  if [[ -n "${MAKO_CONFIG:-}" ]]; then
+    MAKO_DIR="$(dirname "$(larp_abspath "$MAKO_CONFIG")")"
+  fi
+elif [[ -f "$mako_toml" ]]; then
+  mako_toml="$(larp_abspath "$mako_toml")"
   mako_launch="$(command -v mako-launch || true)"
   if [[ -z "$mako_launch" && -x "$HOME/.local/bin/mako-launch" ]]; then
     mako_launch="$HOME/.local/bin/mako-launch"
   fi
-  if [[ "${ENABLE_MAKO:-}" == "1" ]]; then
-    # Already started through mako-launch: larp.exe is told the file MAKO was
-    # given (MAKO_CONFIG). Without one MAKO runs settings of its own, which
-    # are not larp's to set.
-    if [[ -n "${MAKO_CONFIG:-}" ]]; then
-      MAKO_DIR="$(dirname "$(larp_abspath "$MAKO_CONFIG")")"
-      export LARP_MAKO_CONFIG="${LARP_MAKO_CONFIG:-$(larp_to_wine_path "$MAKO_CONFIG")}"
-      MAKO_NOTE="already under mako-launch; settings in $MAKO_CONFIG"
-    else
-      MAKO_DIR=""
-      MAKO_NOTE="already under mako-launch without MAKO_CONFIG: MAKO runs its own settings, and the menu's mako entry sets nothing"
-    fi
-  elif [[ -n "$mako_launch" ]]; then
-    export MAKO_CONFIG="$MAKO_TOML"
+  if [[ -n "$mako_launch" ]]; then
+    export MAKO_CONFIG="$mako_toml"
     export MAKO_PROFILE="${MAKO_PROFILE:-Larp MAKO FG}"
-    export LARP_MAKO_CONFIG="${LARP_MAKO_CONFIG:-$(larp_to_wine_path "$MAKO_TOML")}"
+    MAKO_DIR="$(dirname "$mako_toml")"
     MAKO_LAUNCH=("$mako_launch")
-    MAKO_NOTE="through $mako_launch; settings in $MAKO_TOML"
+    MAKO_NOTE="through $mako_launch; settings in $mako_toml, profile \"$MAKO_PROFILE\""
   else
-    MAKO_NOTE="not used ($MAKO_TOML is there, but mako-launch is not: install MAKO Renderer)"
-    printf 'warning: %s exists, but mako-launch was not found; starting without MAKO.\n' "$MAKO_TOML" >&2
+    MAKO_NOTE="not used ($mako_toml is there, but mako-launch is not: install MAKO Renderer)"
+    printf 'warning: %s exists, but mako-launch was not found; starting without MAKO.\n' "$mako_toml" >&2
   fi
 fi
 
@@ -346,7 +336,6 @@ LARP_EXE_WIN:                 $LARP_EXE_WIN
 GAME_EXE_WIN:                 $GAME_EXE_WIN
 LOG_WIN:                      $LOG_WIN
 MAKO:                         $MAKO_NOTE
-LARP_MAKO_CONFIG:             ${LARP_MAKO_CONFIG:-}
 EOF
   exit 0
 fi
