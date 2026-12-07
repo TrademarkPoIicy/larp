@@ -180,9 +180,39 @@ static ASKED_GENERATOR: AtomicU32 = AtomicU32::new(0);
 /// itself.
 const MAKO: u32 = 5;
 
-/// MAKO is the generator asked for.
+/// MAKO was named off Wine, where there is none of it: refused, the default
+/// generator runs, and the menu says why.
+static MAKO_OFF_WINE: AtomicBool = AtomicBool::new(false);
+
+/// The generator [`ask_generator`] takes for `which`: 1 to 4 as named, MAKO
+/// only under Wine (`wine`), else none (the default). Off Wine nothing of
+/// MAKO turns on, whatever the menu or `LARP_FRAME_GENERATOR` says.
+fn taken_generator(which: Option<u32>, wine: bool) -> u32 {
+    match which {
+        Some(n @ 1..=4) => n,
+        Some(MAKO) if wine => MAKO,
+        _ => 0,
+    }
+}
+
+/// MAKO is the generator asked for: only ever under Wine ([`taken_generator`]).
 fn mako_asked() -> bool {
     ASKED_GENERATOR.load(Relaxed) == MAKO
+}
+
+#[cfg(test)]
+mod mako_choice_tests {
+    use super::{MAKO, taken_generator};
+
+    #[test]
+    fn mako_is_taken_only_under_wine() {
+        assert_eq!(taken_generator(Some(MAKO), false), 0);
+        assert_eq!(taken_generator(Some(MAKO), true), MAKO);
+        assert_eq!(taken_generator(Some(2), false), 2);
+        assert_eq!(taken_generator(Some(4), true), 4);
+        assert_eq!(taken_generator(Some(9), true), 0);
+        assert_eq!(taken_generator(None, true), 0);
+    }
 }
 
 /// Gives MAKO its rate: the count asked for while it is the generator asked
@@ -269,25 +299,21 @@ pub fn ask(count: u32) -> u32 {
     wanted().1
 }
 
-/// Asks for a generator (1 DLSS, 2 FSR, 3 MVFG, 4 DittoSR, 5 MAKO; `None`:
+/// Asks for a generator (1 DLSS, 2 FSR, 3 MVFG, 4 DittoSR, 5 MAKO, under Wine only; `None`:
 /// the default, DLSS where it can generate, else FSR), from any thread at
 /// any time; taken at the title's next present (MAKO, outside the layer,
 /// within a quarter of a second).
 pub fn ask_generator(which: Option<u32>) {
-    ASKED_GENERATOR.store(
-        match which {
-            Some(n @ (1..=MAKO)) => n,
-            _ => 0,
-        },
-        Relaxed,
-    );
+    let taken = taken_generator(which, crate::host::on_wine());
+    ASKED_GENERATOR.store(taken, Relaxed);
+    MAKO_OFF_WINE.store(which == Some(MAKO) && taken != MAKO, Relaxed);
     tell_mako();
 }
 
 /// For the settings menu: how frame generation stands against what was
 /// asked for, and which generator generates; empty while none is asked for.
 pub fn status() -> String {
-    if mako_asked() {
+    if mako_asked() || MAKO_OFF_WINE.load(Relaxed) {
         return crate::mako::status(ASKED.load(Relaxed));
     }
     let asked = asked();

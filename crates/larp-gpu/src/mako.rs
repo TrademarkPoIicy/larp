@@ -98,6 +98,12 @@ fn named() -> Option<PathBuf> {
 
 /// MAKO's file, or why MAKO is not there.
 fn config() -> Result<PathBuf, String> {
+    if !crate::host::on_wine() {
+        return Err(
+            "needs Linux for now (a Vulkan layer under Proton); the default generator runs instead"
+                .to_owned(),
+        );
+    }
     let path = named().ok_or(
         "LARP_MAKO_CONFIG is not set (a launcher that starts the game through MAKO's mako-launch sets it)",
     )?;
