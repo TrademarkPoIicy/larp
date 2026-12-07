@@ -185,8 +185,7 @@ const MAKO: u32 = 5;
 static MAKO_OFF_WINE: AtomicBool = AtomicBool::new(false);
 
 /// The generator [`ask_generator`] takes for `which`: 1 to 4 as named, MAKO
-/// only under Wine (`wine`), else none (the default). Off Wine nothing of
-/// MAKO turns on, whatever the menu or `LARP_FRAME_GENERATOR` says.
+/// only under Wine (`wine`), else none (the default generator).
 fn taken_generator(which: Option<u32>, wine: bool) -> u32 {
     match which {
         Some(n @ 1..=4) => n,

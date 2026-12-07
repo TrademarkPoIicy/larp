@@ -1,19 +1,8 @@
-//! The two values of a MAKO Renderer profile the layer sets, in the text of
-//! MAKO's `conf.toml` (its `engine/docs/CONFIGURATION-REFERENCE.md`):
-//!
-//! ```toml
-//! [[profile]]
-//! name = "Larp MAKO FG"
-//! active_in = ["larp.exe"]
-//! frame_generation_provisioned = true
-//! frame_generation_enabled = false   # MAKO's live state: false is its 0x
-//! multiplier = 2                     # the total output rate, 2 to 5
-//! ```
-//!
-//! Only those two lines of the profile of the name asked for change; every
-//! other line, every other profile, and the file's line endings stay as they
-//! are. No TOML parser: the file is MAKO's, written by its own tools one
-//! `key = value` to a line.
+//! The two values of a MAKO Renderer profile the layer sets in MAKO's
+//! `conf.toml`: `frame_generation_enabled` (false is MAKO's 0x) and
+//! `multiplier` (the total output rate). Only those two lines of the named
+//! profile change; every other line and the line endings stay as they are.
+//! No TOML parser: MAKO's own tools write one `key = value` to a line.
 
 const NAME: &str = "name";
 const ENABLED: &str = "frame_generation_enabled";

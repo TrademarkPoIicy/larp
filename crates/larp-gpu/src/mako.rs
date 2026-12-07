@@ -1,30 +1,11 @@
 //! MAKO as a frame generator of the menu: MAKO Renderer
-//! (github.com/eugeniosegala/MAKO), a Vulkan layer outside the layer, between
-//! vkd3d-proton and the screen, which generates pictures between the
-//! finished frames the title presents. It takes nothing from the layer (no
-//! depth, no motion vectors, no picture without the interface) and the layer
-//! loads nothing of it: the game is started through MAKO's `mako-launch`,
-//! which puts the Vulkan layer into the process, with the MAKO profile
-//! [`PROFILE`].
-//!
-//! What the layer does is set that profile's rate. MAKO reads its
-//! `conf.toml` again within a quarter of a second of a change (its
-//! `last_write_time`), and two of the profile's values are live:
-//! `frame_generation_enabled` (false is MAKO's 0x: the title's frames go
-//! through as they are) and `multiplier` (the total output rate). The file
-//! is named by `LARP_MAKO_CONFIG`, a Windows path as the process sees it
-//! (`Z:\home\...\mako.toml`); the launcher that starts the game through
-//! `mako-launch` sets it, and gives MAKO the same file (`MAKO_CONFIG`).
-//! Without the variable MAKO is not there: nothing says the Vulkan layer is
-//! in the process.
-//!
-//! What MAKO then does it says itself, in a record under `runtime-state\`
-//! beside that file ([`state`]). The menu's status line and the performance
-//! panel show what a record of this run says ([`Said`]), not what was asked
-//! for; while MAKO has not had the time to take a rate, they say it is asked.
-//!
-//! While MAKO is the generator asked for, none of the layer's own generates
-//! ([`crate::dlssfg`]): two generators would generate from generated frames.
+//! (github.com/eugeniosegala/MAKO), a Vulkan layer between vkd3d-proton and
+//! the screen that generates pictures from the finished frames. The game is
+//! started through MAKO's `mako-launch`; the layer only sets the rate of the
+//! profile [`PROFILE`] in MAKO's file (`LARP_MAKO_CONFIG`, as Wine sees it),
+//! which MAKO reads again within a quarter of a second, and shows what MAKO's
+//! own record of this run says ([`state`], [`Said`]). While MAKO is the
+//! generator asked for, none of the layer's own generates ([`crate::dlssfg`]).
 
 mod state;
 mod toml;
@@ -53,14 +34,11 @@ const READ_AGAIN: Duration = Duration::from_secs(1);
 /// What MAKO does with the frames asked of it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Said {
-    /// Its record of this run says it generates this many to each of the
-    /// title's.
+    /// Its record of this run says it generates this many to each frame.
     Generates(u32),
-    /// This many were asked for less than a second ago: its record may not
-    /// say so yet.
+    /// This many were asked for less than a second ago.
     Asked(u32),
-    /// It generates none: why, short enough for a row of the performance
-    /// panel.
+    /// It generates none: why, short enough for the performance panel.
     Not(String),
 }
 

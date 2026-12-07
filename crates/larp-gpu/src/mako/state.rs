@@ -1,15 +1,6 @@
-//! What MAKO says of itself: the record each of its contexts keeps under
-//! `runtime-state\` beside its `conf.toml` (its
-//! `engine/docs/RUNTIME-TRANSITIONS.md`: "an atomic schema-5
-//! requested-versus-applied record"), one JSON object on one line:
-//!
-//! ```json
-//! {"schema_version":5,...,"phase":"active",...,"applied_generated_capacity":2,
-//!  "frame_generation_active":true,"frame_generation_unavailable":null,...,
-//!  "requested":{"name":"Larp MAKO FG",...,"multiplier":3,...},
-//!  "applied":{"name":"Larp MAKO FG",...,"multiplier":3,...}}
-//! ```
-//!
+//! What MAKO says of itself: the schema-5 record each of its contexts keeps
+//! under `runtime-state\` beside its `conf.toml`, one JSON object on a line
+//! (`"frame_generation_active":true`, `"applied":{"name":...,"multiplier":3}`).
 //! Read for the few values below alone, by their keys: no JSON parser.
 
 /// The frames MAKO generates to each of the title's, as its record `text`
